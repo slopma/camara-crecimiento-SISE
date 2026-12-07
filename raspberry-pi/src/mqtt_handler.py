@@ -33,6 +33,8 @@ class MqttHandler:
         client_id: str = MQTT_CLIENT_ID,
         username: str = MQTT_USER,
         password: str = MQTT_PASSWORD,
+        experiment_tracker=None,
+        time_service=None,
     ):
         self.pub_queue = pub_queue
         self.store = store
@@ -42,6 +44,8 @@ class MqttHandler:
         self.client_id = client_id
         self.username = username
         self.password = password
+        self.experiment_tracker = experiment_tracker
+        self.time_service = time_service
         self._connected = threading.Event()
         self._client: Optional[mqtt.Client] = None
 
@@ -100,14 +104,21 @@ class MqttHandler:
                 logger.warning("Payload de setpoints inválido: %s", e)
 
         elif topic == build_topic("/start"):
-            experiment_name = payload_str.strip()
-            if experiment_name:
-                self.store.apply({"running": 1, "experiment_name": experiment_name})
-                self.running_event.set()
-                logger.info("Experimento iniciado vía MQTT: %s", experiment_name)
+            experiment_name = payload_str.strip() or "Cultivo-Prueba-1"
+            updates = {"running": 1, "experiment_name": experiment_name}
+            if self.experiment_tracker is not None:
+                now_ms = self.time_service.get_internet_time_ms() if self.time_service else None
+                exp = self.experiment_tracker.start_experiment(experiment_name, now_ms=now_ms)
+                updates["experiment_id"] = exp["id"]
+            self.store.apply(updates)
+            self.running_event.set()
+            logger.info("Experimento iniciado vía MQTT: %s", experiment_name)
 
         elif topic == build_topic("/stop"):
             self.running_event.clear()
+            if self.experiment_tracker is not None:
+                now_ms = self.time_service.get_internet_time_ms() if self.time_service else None
+                self.experiment_tracker.stop_current_experiment(now_ms=now_ms)
             self.store.apply({"running": 0})
             logger.info("Experimento detenido vía MQTT")
 

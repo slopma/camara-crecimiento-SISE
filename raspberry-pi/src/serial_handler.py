@@ -44,19 +44,43 @@ class SerialHandler:
             raise TimeoutError("Serial read timeout")
         return line.decode("utf-8", errors="replace").strip()
 
+    def _get_active_port(self) -> str:
+        candidates = [self.port, "/dev/ttyUSB1", "/dev/ttyUSB0", "/dev/ttyUSB2", "/dev/ttyACM0", "/dev/ttyACM1"]
+        for p in candidates:
+            if os.path.exists(p):
+                return p
+        return self.port
+
+    def _open_serial(self, port: str) -> serial.Serial:
+        """Abre el puerto serie evitando en lo posible el pulso DTR/RTS de reinicio."""
+        ser = serial.Serial()
+        ser.port = port
+        ser.baudrate = self.baudrate
+        ser.timeout = 1.0
+        ser.dsrdtr = False
+        ser.rtscts = False
+        try:
+            ser.dtr = False
+            ser.rts = False
+        except Exception:
+            pass
+        ser.open()
+        try:
+            ser.setDTR(False)
+            ser.setRTS(False)
+        except Exception:
+            pass
+        return ser
+
     def run_session(self, stop_event: threading.Event) -> None:
         """Maneja una sesión de conexión activa con el puerto serie."""
-        logger.info("Abriendo puerto serie %s a %d baudios", self.port, self.baudrate)
-        with serial.Serial(self.port, self.baudrate, timeout=1.0) as ser:
-            try:
-                ser.setDTR(False)
-                ser.setRTS(False)
-            except Exception:
-                pass
+        port = self._get_active_port()
+        logger.info("Abriendo puerto serie %s a %d baudios", port, self.baudrate)
+        ser = self._open_serial(port)
+        last_uptime_ms: Optional[int] = None
+        try:
             time.sleep(1.0)
             ser.reset_input_buffer()
-
-            prev_running = self.running_event.is_set()
 
             while not stop_event.is_set():
                 tick_start = time.time()
@@ -64,24 +88,31 @@ class SerialHandler:
                 curr_running = self.running_event.is_set()
                 active_sp = self.time_service.get_active_setpoints(self.store.snapshot())
 
-                if not curr_running and prev_running:
-                    active_sp["cmd"] = 2
-                elif curr_running:
-                    active_sp["cmd"] = 1
+                if not curr_running:
+                    cmd_payload = {"cmd": 2}
                 else:
-                    logger.debug("Sistema detenido. Saltando tick serie.")
-                    prev_running = curr_running
-                    # Esperar el tick respetando el stop_event
-                    if stop_event.wait(self.tick_interval):
-                        break
-                    continue
+                    cmd_payload = dict(active_sp)
+                    cmd_payload["cmd"] = 1
+                    # Mapeo físico verificado de pines en la placa ESP32 (configurable con LED_DIRECT_MAPPING=1):
+                    # pin 12 (firmware led1, campo ledr)  -> Luz Ultravioleta (UV)
+                    # pin 13 (firmware led2, campo ledg)  -> Luz Roja (R)
+                    # pin 14 (firmware led3, campo ledb)  -> Luz Verde (G)
+                    # pin 15 (firmware led4, campo leduv) -> Luz Azul (B)
+                    if os.getenv("LED_DIRECT_MAPPING", "0") != "1":
+                        user_r = active_sp.get("ledr", 0)
+                        user_g = active_sp.get("ledg", 0)
+                        user_b = active_sp.get("ledb", 0)
+                        user_uv = active_sp.get("leduv", 0)
 
-                prev_running = curr_running
+                        cmd_payload["ledr"] = user_uv  # pin 12 -> UV
+                        cmd_payload["ledg"] = user_r   # pin 13 -> Rojo
+                        cmd_payload["ledb"] = user_g   # pin 14 -> Verde
+                        cmd_payload["leduv"] = user_b  # pin 15 -> Azul
 
                 # Limpiar basura previa antes de emitir comando
                 ser.reset_input_buffer()
 
-                cmd_json = json.dumps(active_sp)
+                cmd_json = json.dumps(cmd_payload)
                 logger.info("Enviando comando serie: %s", cmd_json)
                 ser.write((cmd_json + "\n").encode("utf-8"))
                 ser.flush()
@@ -109,7 +140,18 @@ class SerialHandler:
                         continue
 
                     try:
-                        json.loads(line)
+                        parsed = json.loads(line)
+                        uptime_ms = parsed.get("uptime_ms")
+                        if isinstance(uptime_ms, (int, float)):
+                            uptime_val = int(uptime_ms)
+                            if last_uptime_ms is not None and uptime_val < last_uptime_ms:
+                                logger.warning(
+                                    "¡Reinicio de ESP32 detectado! uptime anterior=%dms, actual=%dms, reset_reason=%s",
+                                    last_uptime_ms,
+                                    uptime_val,
+                                    parsed.get("reset_reason"),
+                                )
+                            last_uptime_ms = uptime_val
                         valid_line = line
                         break
                     except json.JSONDecodeError:
@@ -128,6 +170,11 @@ class SerialHandler:
                 sleep_time = max(0.0, self.tick_interval - elapsed)
                 if stop_event.wait(sleep_time):
                     break
+        finally:
+            try:
+                ser.close()
+            except Exception:
+                pass
 
     def loop(self, stop_event: threading.Event) -> None:
         """Bucle infinito con reconexión automática ante caídas de hardware."""
@@ -141,10 +188,11 @@ class SerialHandler:
 
                 # Esperar a que el dispositivo USB reaparezca
                 while not stop_event.is_set():
-                    if os.path.exists(self.port):
-                        logger.info("Puerto serie %s detectado nuevamente. Reanudando...", self.port)
+                    candidate = self._get_active_port()
+                    if os.path.exists(candidate):
+                        logger.info("Puerto serie %s detectado. Reanudando...", candidate)
                         time.sleep(2.0)
                         break
-                    logger.warning("Esperando que el puerto %s reaparezca...", self.port)
+                    logger.warning("Esperando que el puerto serie reaparezca...")
                     if stop_event.wait(3.0):
                         break

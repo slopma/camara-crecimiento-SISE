@@ -59,14 +59,44 @@ class TimeService:
         else:
             return "3"
 
+    SETPOINT_KEYS = (
+        "ledr",
+        "ledg",
+        "ledb",
+        "leduv",
+        "temp_min",
+        "temp_max",
+        "hum_min",
+        "hum_max",
+        "hum_suelo_min",
+        "hum_suelo_max",
+        "luz_uv_min",
+        "luz_uv_max",
+        "manual_bomba",
+        "manual_vent",
+    )
+
     def get_active_setpoints(self, store_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Filtra y devuelve los setpoints correspondientes al perfil horario actual."""
+        """Filtra y devuelve los setpoints correspondientes al perfil horario actual.
+
+        Prioriza los setpoints directos (enviados desde el dashboard/API) sobre
+        los perfiles horarios heredados, ignorando claves ajenas al controlador.
+        """
         profile = self.get_current_time_profile()
-        active = {}
+        active: Dict[str, Any] = {}
+
+        # 1. Cargar setpoints específicos de perfil si existen (excluyendo LEDs)
         for key, value in store_data.items():
-            if key.endswith(profile):
+            if key.endswith(profile) and len(key) > 1:
                 base_key = key[:-len(profile)]
-                active[base_key] = value
+                if base_key in self.SETPOINT_KEYS and base_key not in ("ledr", "ledg", "ledb", "leduv"):
+                    active[base_key] = value
+
+        # 2. Aplicar setpoints directos/manuales (tienen prioridad para que los sliders siempre apliquen)
+        for key in self.SETPOINT_KEYS:
+            if key in store_data:
+                active[key] = store_data[key]
+
         return active
 
     def time_loop(self, stop_event: threading.Event, interval: float = 600.0) -> None:

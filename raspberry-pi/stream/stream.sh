@@ -45,9 +45,11 @@ while true; do
             -f flv "$RTMP_URL"
     elif [ -e "$VIDEO_DEVICE" ] && command -v ffmpeg &> /dev/null; then
         echo "[INFO] Usando ffmpeg con cámara USB ($VIDEO_DEVICE) en Ultra Low Latency..."
+        BITRATE_NUM="${BITRATE//[^0-9]/}"
+        BUFSIZE="$((BITRATE_NUM / 2))k"
         ffmpeg -f v4l2 -input_format mjpeg -framerate "$FPS" -video_size "${WIDTH}x${HEIGHT}" -i "$VIDEO_DEVICE" \
             -c:v libx264 -preset ultrafast -tune zerolatency -b:v "$BITRATE" \
-            -maxrate "$BITRATE" -bufsize "$((BITRATE / 2))" -pix_fmt yuv420p \
+            -maxrate "$BITRATE" -bufsize "$BUFSIZE" -pix_fmt yuv420p \
             -g "$FPS" -keyint_min "$FPS" -sc_threshold 0 \
             -flush_packets 1 -an -f flv "$RTMP_URL"
     else

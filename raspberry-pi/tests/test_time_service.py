@@ -53,3 +53,23 @@ def test_get_active_setpoints():
     with patch.object(ts, "get_current_time_profile", return_value="3"):
         active = ts.get_active_setpoints(store_data)
         assert active == {"temp_min": 18.0, "temp_max": 25.0}
+
+
+def test_direct_setpoints_override_profiles():
+    ts = TimeService(ntp_servers=[])
+    store_data = {
+        "temp_min1": 20.0,
+        "temp_max1": 28.0,
+        "temp_min": 21.5,
+        "ledr": 128,
+        "manual_bomba": 1,
+        "experiment_name": "Test-1",
+    }
+    with patch.object(ts, "get_current_time_profile", return_value="1"):
+        active = ts.get_active_setpoints(store_data)
+        assert active == {
+            "temp_min": 21.5,
+            "temp_max": 28.0,
+            "ledr": 128,
+            "manual_bomba": 1,
+        }

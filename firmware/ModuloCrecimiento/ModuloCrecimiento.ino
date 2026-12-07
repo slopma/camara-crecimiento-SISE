@@ -12,6 +12,7 @@
 #include <DFRobot_LTR390UV.h>
 #include <ModbusRTU.h>
 #include <ArduinoJson.h>
+#include <esp_system.h>
 
 // ======================================================
 // PINES
@@ -69,9 +70,14 @@
 #define NUM_REGISTROS   7
 #define NUM_SENSORES    6   // S1..S6 = suelo | S7 = tanque/bomba
 
-// PWM
-const int frecuenciaPWM = 5000;
+// PWM (1000 Hz para mejor compatibilidad con drivers LED y optoacopladores)
+const int frecuenciaPWM = 1000;
 const int resolucionPWM = 8;
+
+// Histeresis de control ambiental
+#define TEMP_HYSTERESIS 0.5f
+#define HUM_HYSTERESIS  2.0f
+#define SOIL_HYSTERESIS 2.0f
 
 // CO2
 #define preheatMsThreshold  80.00
@@ -132,6 +138,7 @@ struct DatosSuelo {
 };
 
 DatosSuelo suelo[8];   // suelo[0] sin uso | suelo[1..6] plantas | suelo[7] = tanque
+bool sueloValido[8] = {false};
 
 uint16_t modbusBuffer[NUM_REGISTROS];
 int sensorActual      = 1;   // siguiente sensor Modbus a consultar
@@ -147,6 +154,13 @@ int estadoVent1       = 0;
 int estadoVent2       = 0;
 int estadoBomba       = 0;
 int estadoResistencia = 0;
+
+// Control manual (-1 = automatico, 0 = forzar OFF, 1 = forzar ON)
+int manual_bomba      = -1;
+int manual_vent       = -1;
+bool ventPorTemp      = false;
+bool ventPorHum       = false;
+unsigned long ultimoControlMs = 0;
 
 // ======================================================
 // VARIABLES - SETPOINTS (recibidos desde Raspberry)
@@ -265,6 +279,7 @@ bool onModbusRead(Modbus::ResultCode event, uint16_t transactionId, void* data) 
       suelo[idx].nitrogeno     = modbusBuffer[4];
       suelo[idx].fosforo       = modbusBuffer[5];
       suelo[idx].potasio       = modbusBuffer[6];
+      sueloValido[idx]         = true;
     }
   }
   // Si falla o timeout, se conservan los ultimos valores validos
@@ -342,61 +357,93 @@ void setLEDs(int r, int g, int b, int uv) {
 void aplicarControl() {
   if (!sistemaActivo) return;
 
-  // --- Temperatura (promedio seguro de sensores DHT22 validos) ---
+  // --- Temperatura (promedio seguro de sensores DHT22 validos, con histeresis) ---
   float tempProm = 0;
   int countTemp = 0;
   if (temp1 > 0) { tempProm += temp1; countTemp++; }
   if (temp2 > 0) { tempProm += temp2; countTemp++; }
   if (countTemp > 0) tempProm /= countTemp;
 
-  if (temp_max > 0 && tempProm > temp_max) {
-    setVent1(true);
-    setVent2(true);
-    setResistencia(false);
-  } else if (temp_min > 0 && tempProm > 0 && tempProm < temp_min) {
-    setResistencia(true);
-    setVent1(false);
-    setVent2(false);
+  if (countTemp > 0) {
+    if (temp_max > 0 && tempProm > temp_max) {
+      ventPorTemp = true;
+      setResistencia(false);
+    } else if (temp_min > 0 && tempProm < temp_min) {
+      setResistencia(true);
+      ventPorTemp = false;
+    } else {
+      if (temp_max <= 0 || tempProm <= (temp_max - TEMP_HYSTERESIS)) {
+        ventPorTemp = false;
+      }
+      if (temp_min <= 0 || tempProm >= (temp_min + TEMP_HYSTERESIS)) {
+        if (estadoResistencia) setResistencia(false);
+      }
+    }
   } else {
-    // Temperatura dentro de rango
-    if (estadoResistencia) setResistencia(false);
+    ventPorTemp = false;
+    setResistencia(false);
   }
 
-  // --- Humedad aire (promedio seguro de sensores DHT22 validos) ---
+  // --- Humedad aire (solo ventilar por exceso de humedad, no contra calefaccion) ---
   float humProm = 0;
   int countHum = 0;
   if (hum1 > 0) { humProm += hum1; countHum++; }
   if (hum2 > 0) { humProm += hum2; countHum++; }
   if (countHum > 0) humProm /= countHum;
 
-  if ((hum_min > 0 && humProm > 0 && humProm < hum_min) || (hum_max > 0 && humProm > hum_max)) {
-    // Ventilar para corregir humedad fuera de rango
-    setVent1(true);
-    setVent2(true);
-  }
-
-  // --- Humedad suelo (promedio seguro de sensores activos S1..S6) ---
-  float sumHumSuelo = 0;
-  int countHumSuelo = 0;
-  for (int i = 1; i <= NUM_SENSORES; i++) {
-    if (suelo[i].humedad > 0) {
-      sumHumSuelo += suelo[i].humedad;
-      countHumSuelo++;
-    }
-  }
-  float humSueloProm = (countHumSuelo > 0) ? (sumHumSuelo / countHumSuelo) : 0;
-
-  if (hum_suelo_min > 0 && humSueloProm > 0) {
-    if (humSueloProm < hum_suelo_min) {
-      setBomba(true);
-    } else if (humSueloProm >= hum_suelo_max) {
-      setBomba(false);
+  if (countHum > 0 && hum_max > 0) {
+    if (humProm > hum_max) {
+      ventPorHum = true;
+    } else if (humProm <= (hum_max - HUM_HYSTERESIS)) {
+      ventPorHum = false;
     }
   } else {
-    setBomba(false);
+    ventPorHum = false;
   }
 
-  // --- LEDs: valores fijos enviados por la Raspberry ---
+  // --- Salida combinada de ventiladores (manual override o automatico) ---
+  if (manual_vent == 1) {
+    setVent1(true);
+    setVent2(true);
+  } else if (manual_vent == 0) {
+    setVent1(false);
+    setVent2(false);
+  } else {
+    bool ventAuto = ventPorTemp || (ventPorHum && estadoResistencia == 0);
+    setVent1(ventAuto);
+    setVent2(ventAuto);
+  }
+
+  // --- Humedad suelo y bomba (manual override o sensores Modbus validos) ---
+  if (manual_bomba == 1) {
+    setBomba(true);
+  } else if (manual_bomba == 0) {
+    setBomba(false);
+  } else {
+    float sumHumSuelo = 0;
+    int countHumSuelo = 0;
+    for (int i = 1; i <= NUM_SENSORES; i++) {
+      if (sueloValido[i]) {
+        sumHumSuelo += suelo[i].humedad;
+        countHumSuelo++;
+      }
+    }
+    float humSueloProm = (countHumSuelo > 0) ? (sumHumSuelo / countHumSuelo) : -1.0f;
+
+    if (countHumSuelo > 0 && hum_suelo_min > 0) {
+      if (humSueloProm < hum_suelo_min) {
+        setBomba(true);
+      } else if (hum_suelo_max > hum_suelo_min && humSueloProm >= hum_suelo_max) {
+        setBomba(false);
+      } else if (hum_suelo_max <= hum_suelo_min && humSueloProm >= (hum_suelo_min + SOIL_HYSTERESIS)) {
+        setBomba(false);
+      }
+    } else {
+      setBomba(false);
+    }
+  }
+
+  // --- LEDs: valores PWM enviados por la Raspberry ---
   setLEDs(ledr, ledg, ledb, leduv);
 }
 
@@ -446,6 +493,8 @@ void construirRespuesta() {
   outputDoc["vent2"]      = estadoVent2;
   outputDoc["bomba"]      = estadoBomba;
   outputDoc["calor"]      = estadoResistencia;
+  outputDoc["uptime_ms"]  = millis();
+  outputDoc["reset_reason"] = (int)esp_reset_reason();
 
   serializeJson(outputDoc, Serial);
   Serial.println();
@@ -526,6 +575,12 @@ void procesarMensaje() {
       if (inputDoc["luz_uv_max"].is<float>() || inputDoc["luz_uv_max"].is<int>())
         luz_uv_max = inputDoc["luz_uv_max"];
 
+      if (inputDoc["manual_bomba"].is<int>())
+        manual_bomba = inputDoc["manual_bomba"];
+
+      if (inputDoc["manual_vent"].is<int>())
+        manual_vent = inputDoc["manual_vent"];
+
       leerDHT();
       leerUV();
       leerLDR();
@@ -544,6 +599,10 @@ void procesarMensaje() {
     case 2:
 
       sistemaActivo = false;
+      manual_bomba = -1;
+      manual_vent = -1;
+      ventPorTemp = false;
+      ventPorHum = false;
 
       setVent1(false);
       setVent2(false);
@@ -590,6 +649,7 @@ void setup() {
 
   // Serial principal (Raspberry)
   Serial.begin(115200);
+  Serial.setTimeout(50);
 
   // DHT
   dht1.begin();
@@ -668,4 +728,10 @@ void loop() {
 
   // Procesar mensajes JSON desde Raspberry
   procesarMensaje();
+
+  // Reevaluar control periodicamente cuando el sistema esta activo
+  if (sistemaActivo && (millis() - ultimoControlMs >= 1000)) {
+    ultimoControlMs = millis();
+    aplicarControl();
+  }
 }

@@ -24,7 +24,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -78,14 +78,14 @@
       "type": "stat",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"running\") |> last()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"running\") |> last()"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -97,7 +97,7 @@
               "options": {
                 "1": {
                   "color": "yellow",
-                  "text": "MA\u00d1ANA (P1)"
+                  "text": "MAÑANA (P1)"
                 },
                 "2": {
                   "color": "orange",
@@ -139,14 +139,14 @@
       "type": "stat",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"profile\") |> last()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"profile\") |> last()"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -190,14 +190,14 @@
       "type": "stat",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"nivel_tanque\") |> last()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"nivel_tanque\") |> last()"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -251,7 +251,7 @@
       "type": "stat",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"bomba\") |> last()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"bomba\") |> last()"
         }
       ]
     },
@@ -264,13 +264,13 @@
         "y": 5
       },
       "id": 101,
-      "title": "AMBIENTE A\u00c9REO Y RADIACI\u00d3N FOTOSINT\u00c9TICA (PAR)",
+      "title": "AMBIENTE AÉREO Y RADIACIÓN FOTOSINTÉTICA (PAR)",
       "type": "row"
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -305,7 +305,7 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 6,
+        "w": 4,
         "x": 0,
         "y": 6
       },
@@ -324,14 +324,14 @@
       "type": "gauge",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field == \"temp1\" or r._field == \"temp2\")) |> mean()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field == \"temp1\" or r._field == \"temp2\") and r._value > 0 and r._value < 80) |> last()"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -370,8 +370,8 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 6,
-        "x": 6,
+        "w": 4,
+        "x": 4,
         "y": 6
       },
       "id": 6,
@@ -389,28 +389,148 @@
       "type": "gauge",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field == \"hum1\" or r._field == \"hum2\")) |> mean()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field == \"hum1\" or r._field == \"hum2\") and r._value > 0 and r._value <= 100) |> last()"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "custom": {
-            "thresholdsStyle": {
-              "mode": "area"
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "semi-dark-blue",
+                  "text": "OFF"
+                },
+                "1": {
+                  "color": "orange",
+                  "text": "ON"
+                }
+              },
+              "type": "value"
             }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 8,
+        "y": 6
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "auto"
+      },
+      "title": "Calefacción y Ventiladores (Actuadores)",
+      "type": "stat",
+      "description": "Estado en tiempo real de resistencia calefactora y ventiladores extractores.",
+      "targets": [
+        {
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field == \"calor\" or r._field == \"vent1\" or r._field == \"vent2\")) |> last()"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "bfjdcwq80qc5cf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
           },
-          "max": 1500,
+          "max": 1000,
           "min": 0,
-          "unit": "\u00b5mol/m\u00b2s",
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 100
+              },
+              {
+                "color": "yellow",
+                "value": 400
+              },
+              {
+                "color": "red",
+                "value": 700
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 12,
+        "y": 6
+      },
+      "id": 14,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "title": "Radiacion Ultravioleta (LTR390-UV)",
+      "type": "gauge",
+      "description": "Lectura directa de radiacion UV digital I2C LTR390.",
+      "targets": [
+        {
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"luz_uv\") |> last()"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "bfjdcwq80qc5cf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 4095,
+          "min": 0,
+          "unit": "none",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -420,31 +540,24 @@
               },
               {
                 "color": "yellow",
-                "value": 150
+                "value": 1000
               },
               {
                 "color": "green",
-                "value": 350
-              },
-              {
-                "color": "orange",
-                "value": 700
-              },
-              {
-                "color": "red",
-                "value": 1000
+                "value": 2500
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 7,
-        "w": 6,
-        "x": 12,
+        "w": 4,
+        "x": 16,
         "y": 6
       },
-      "id": 7,
+      "id": 13,
       "options": {
         "orientation": "auto",
         "reduceOptions": {
@@ -452,22 +565,22 @@
             "lastNotNull"
           ]
         },
-        "showThresholdLabels": true,
+        "showThresholdLabels": false,
         "showThresholdMarkers": true
       },
-      "title": "\ufe0f Radiaci\u00f3n Fotosint\u00e9tica Activa (PAR / PPFD)",
+      "title": "Luz Ambiental (LDR1 y LDR2)",
       "type": "gauge",
-      "description": "Flujo de fotones fotosint\u00e9ticamente activos (400-700nm) para optimizar absorci\u00f3n clorof\u00edlica.",
+      "description": "Nivel de luminosidad ambiente medido por los dos sensores fotosensibles analogos (LDR).",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"par\") |> last()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field == \"luz1\" or r._field == \"luz2\")) |> last()"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -481,20 +594,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "yellow",
+                "color": "green",
                 "value": null
               },
               {
-                "color": "green",
-                "value": 400
-              },
-              {
-                "color": "orange",
-                "value": 1000
+                "color": "#e3b341",
+                "value": 800
               },
               {
                 "color": "red",
-                "value": 1500
+                "value": 1200
               }
             ]
           }
@@ -502,8 +611,8 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 6,
-        "x": 18,
+        "w": 4,
+        "x": 20,
         "y": 6
       },
       "id": 8,
@@ -517,11 +626,11 @@
         "showThresholdLabels": false,
         "showThresholdMarkers": true
       },
-      "title": "Di\u00f3xido de Carbono (CO\u2082)",
+      "title": "Dióxido de Carbono (CO₂)",
       "type": "gauge",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"co2\") |> last()"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field == \"co2\" and r._value > 0 and r._value < 5000) |> last()"
         }
       ]
     },
@@ -540,7 +649,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -576,14 +685,14 @@
       "type": "timeseries",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field =~ /hum_suelo[1-6]/)"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and r._field =~ /hum_suelo[1-6]/)"
         }
       ]
     },
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "ag4lg3qkktdz4b"
+        "uid": "bfjdcwq80qc5cf"
       },
       "fieldConfig": {
         "defaults": {
@@ -595,7 +704,7 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth"
           },
-          "unit": "\u00b5S/cm"
+          "unit": "µS/cm"
         }
       },
       "gridPos": {
@@ -614,11 +723,11 @@
           "mode": "multi"
         }
       },
-      "title": "Conductividad El\u00e9ctrica (EC) y pH",
+      "title": "Conductividad Eléctrica (EC) y pH",
       "type": "timeseries",
       "targets": [
         {
-          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field =~ /ec_suelo[1-6]/ or r._field =~ /ph_suelo[1-6]/))"
+          "query": "from(bucket: \"camara-crecimiento\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensors\" and (r._field =~ /ec_suelo[1-6]/ or r._field =~ /ph_suelo[1-6]/))"
         }
       ]
     },
@@ -631,22 +740,22 @@
         "y": 21
       },
       "id": 104,
-      "title": "\ufe0f PANEL DE CONTROL INTERACTIVO Y SETPOINTS (ACTUADORES)",
+      "title": "️ PANEL DE CONTROL INTERACTIVO Y SETPOINTS (ACTUADORES)",
       "type": "row"
     },
     {
       "gridPos": {
-        "h": 13,
+        "h": 14,
         "w": 24,
         "x": 0,
         "y": 22
       },
       "id": 12,
       "options": {
-        "content": "<div style=\"background:#161b22; border-radius:12px; border:1px solid #30363d; padding:20px; color:#c9d1d9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;\">\n  <div style=\"display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #30363d; padding-bottom:12px;\">\n    <h3 style=\"margin:0; color:#58a6ff; font-size:18px;\">\ufe0f Control Manual y Calibraci\u00f3n de Setpoints</h3>\n    <a href=\"http://localhost:1880/ui\" target=\"_blank\" style=\"background:#238636; color:#fff; padding:6px 14px; border-radius:6px; text-decoration:none; font-weight:600; font-size:13px;\">Abrir Consola Node-RED \u2197</a>\n  </div>\n\n  <div style=\"display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;\">\n    <!-- Columna Iluminaci\u00f3n -->\n    <div style=\"background:#0d1117; padding:16px; border-radius:8px; border:1px solid #21262d;\">\n      <h4 style=\"margin:0 0 12px 0; color:#f0883e;\">Iluminaci\u00f3n Espectral (PWM 0-255)</h4>\n      \n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Rojo (R): <span id=\"val-r\">120</span></label>\n      <input type=\"range\" id=\"slider-r\" min=\"0\" max=\"255\" value=\"120\" style=\"width:100%; accent-color:#f85149; margin-bottom:12px;\" oninput=\"document.getElementById('val-r').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Verde (G): <span id=\"val-g\">80</span></label>\n      <input type=\"range\" id=\"slider-g\" min=\"0\" max=\"255\" value=\"80\" style=\"width:100%; accent-color:#56d364; margin-bottom:12px;\" oninput=\"document.getElementById('val-g').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Azul (B): <span id=\"val-b\">150</span></label>\n      <input type=\"range\" id=\"slider-b\" min=\"0\" max=\"255\" value=\"150\" style=\"width:100%; accent-color:#58a6ff; margin-bottom:12px;\" oninput=\"document.getElementById('val-b').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED UV: <span id=\"val-uv\">30</span></label>\n      <input type=\"range\" id=\"slider-uv\" min=\"0\" max=\"255\" value=\"30\" style=\"width:100%; accent-color:#bc8cff; margin-bottom:12px;\" oninput=\"document.getElementById('val-uv').innerText = this.value\">\n\n      <div style=\"display:flex; gap:10px; margin-top:8px;\">\n        <button onclick=\"document.getElementById('slider-r').value=255; document.getElementById('slider-g').value=255; document.getElementById('slider-b').value=255; document.getElementById('slider-uv').value=255; document.getElementById('val-r').innerText='255'; document.getElementById('val-g').innerText='255'; document.getElementById('val-b').innerText='255'; document.getElementById('val-uv').innerText='255';\" style=\"background:#30363d; border:none; color:#c9d1d9; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px;\">Max Luz</button>\n        <button onclick=\"document.getElementById('slider-r').value=0; document.getElementById('slider-g').value=0; document.getElementById('slider-b').value=0; document.getElementById('slider-uv').value=0; document.getElementById('val-r').innerText='0'; document.getElementById('val-g').innerText='0'; document.getElementById('val-b').innerText='0'; document.getElementById('val-uv').innerText='0';\" style=\"background:#30363d; border:none; color:#c9d1d9; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px;\">Apagar Todo</button>\n      </div>\n    </div>\n\n    <!-- Columna Ambiente -->\n    <div style=\"background:#0d1117; padding:16px; border-radius:8px; border:1px solid #21262d;\">\n      <h4 style=\"margin:0 0 12px 0; color:#7ee787;\">\ufe0f Setpoints de Climatizaci\u00f3n</h4>\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Temp M\u00ednima (\u00b0C): <span id=\"val-tmin\">18</span>\u00b0C</label>\n      <input type=\"range\" id=\"slider-tmin\" min=\"10\" max=\"35\" value=\"18\" style=\"width:100%; accent-color:#58a6ff; margin-bottom:12px;\" oninput=\"document.getElementById('val-tmin').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Temp M\u00e1xima (\u00b0C): <span id=\"val-tmax\">26</span>\u00b0C</label>\n      <input type=\"range\" id=\"slider-tmax\" min=\"15\" max=\"45\" value=\"26\" style=\"width:100%; accent-color:#f85149; margin-bottom:12px;\" oninput=\"document.getElementById('val-tmax').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Humedad Aire M\u00edn / M\u00e1x (%): <span id=\"val-hmin\">50</span>% - <span id=\"val-hmax\">80</span>%</label>\n      <div style=\"display:flex; gap:10px; margin-bottom:12px;\">\n        <input type=\"range\" id=\"slider-hmin\" min=\"20\" max=\"70\" value=\"50\" style=\"width:50%; accent-color:#79c0ff;\" oninput=\"document.getElementById('val-hmin').innerText = this.value\">\n        <input type=\"range\" id=\"slider-hmax\" min=\"60\" max=\"95\" value=\"80\" style=\"width:50%; accent-color:#79c0ff;\" oninput=\"document.getElementById('val-hmax').innerText = this.value\">\n      </div>\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Humedad Suelo Riego (Min / Max): <span id=\"val-smin\">30</span>% - <span id=\"val-smax\">60</span>%</label>\n      <div style=\"display:flex; gap:10px;\">\n        <input type=\"range\" id=\"slider-smin\" min=\"10\" max=\"50\" value=\"30\" style=\"width:50%; accent-color:#56d364;\" oninput=\"document.getElementById('val-smin').innerText = this.value\">\n        <input type=\"range\" id=\"slider-smax\" min=\"40\" max=\"90\" value=\"60\" style=\"width:50%; accent-color:#56d364;\" oninput=\"document.getElementById('val-smax').innerText = this.value\">\n      </div>\n    </div>\n\n    <!-- Columna Acciones -->\n    <div style=\"background:#0d1117; padding:16px; border-radius:8px; border:1px solid #21262d; display:flex; flex-direction:column; justify-content:space-between;\">\n      <div>\n        <h4 style=\"margin:0 0 12px 0; color:#d2a8ff;\">Control del Experimento</h4>\n        <p style=\"font-size:12px; color:#8b949e; line-height:1.4;\">Env\u00eda \u00f3rdenes al ESP32 a trav\u00e9s de MQTT y Node-RED. Los cambios se persisten de inmediato en la Raspberry Pi.</p>\n        \n        <label style=\"display:block; font-size:12px; margin-bottom:6px;\">Nombre del Experimento:</label>\n        <input type=\"text\" id=\"exp-name\" value=\"Cultivo-Prueba-1\" style=\"width:100%; background:#161b22; border:1px solid #30363d; border-radius:6px; color:#fff; padding:6px 10px; margin-bottom:14px; box-sizing:border-box;\">\n      </div>\n\n      <div style=\"display:flex; flex-direction:column; gap:10px;\">\n        <button onclick=\"var sp={ledr:parseInt(document.getElementById('slider-r').value),ledg:parseInt(document.getElementById('slider-g').value),ledb:parseInt(document.getElementById('slider-b').value),leduv:parseInt(document.getElementById('slider-uv').value),temp_min:parseFloat(document.getElementById('slider-tmin').value),temp_max:parseFloat(document.getElementById('slider-tmax').value),hum_min:parseFloat(document.getElementById('slider-hmin').value),hum_max:parseFloat(document.getElementById('slider-hmax').value),hum_suelo_min:parseFloat(document.getElementById('slider-smin').value),hum_suelo_max:parseFloat(document.getElementById('slider-smax').value)}; fetch('http://'+window.location.hostname+':8083/api/sp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sp)}).then(r=>r.json()).then(d=>alert('Setpoints transmitidos y aplicados con \u00e9xito')).catch(e=>alert('Error: '+e));\" style=\"background:#1f6feb; border:none; color:#fff; padding:10px; border-radius:6px; font-weight:600; cursor:pointer;\">Guardar y Aplicar Setpoints</button>\n        <div style=\"display:flex; gap:10px;\">\n          <button onclick=\"var n=document.getElementById('exp-name').value; fetch('http://'+window.location.hostname+':8083/api/start?name='+encodeURIComponent(n)).then(r=>r.json()).then(d=>alert('Experimento iniciado: '+n)).catch(e=>alert('Error: '+e));\" style=\"flex:1; background:#238636; border:none; color:#fff; padding:10px; border-radius:6px; font-weight:600; cursor:pointer;\">Iniciar</button>\n          <button onclick=\"fetch('http://'+window.location.hostname+':8083/api/stop').then(r=>r.json()).then(d=>alert('Experimento detenido')).catch(e=>alert('Error: '+e));\" style=\"flex:1; background:#da3633; border:none; color:#fff; padding:10px; border-radius:6px; font-weight:600; cursor:pointer;\">Detener</button>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>",
+        "content": "<div style=\"background:#161b22; border-radius:12px; border:1px solid #30363d; padding:20px; color:#c9d1d9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;\">\n  <div style=\"display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; border-bottom:1px solid #30363d; padding-bottom:12px;\">\n    <div>\n      <h3 style=\"margin:0; color:#58a6ff; font-size:18px;\">Centro de Mando: Control Manual y Automatico</h3>\n      <p style=\"margin:4px 0 0 0; font-size:12px; color:#8b949e;\">Mueve los deslizadores de luz en tiempo real (sin alterar setpoints), controla bomba/ventiladores en Manual o Auto y gestiona el experimento.</p>\n    </div>\n    <div style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n      <label style=\"font-size:11px; color:#8b949e;\">API:</label>\n      <input type=\"text\" id=\"api-base-input\" value=\"https://sise-nodered.dis.eafit.edu.co/api\" onchange=\"saveApiBase()\" style=\"width:260px; background:#0d1117; border:1px solid #30363d; color:#c9d1d9; padding:5px 8px; border-radius:6px; font-size:11px;\">\n      <div id=\"ctrl-status\" style=\"font-size:13px; font-weight:600; color:#3fb950; padding:6px 14px; border-radius:6px; background:#0d1117; border:1px solid #30363d;\">\n        Sistema En Linea\n      </div>\n    </div>\n  </div>\n\n  <div style=\"display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;\">\n    <!-- Columna 1: Iluminacion Espectral -->\n    <div style=\"background:#0d1117; padding:16px; border-radius:8px; border:1px solid #21262d;\">\n      <h4 style=\"margin:0 0 12px 0; color:#f0883e;\">Control Manual de Luces (PWM 0 - 255)</h4>\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Rojo (R): <span id=\"val-r\" style=\"color:#f85149; font-weight:bold;\">0</span></label>\n      <input type=\"range\" id=\"slider-r\" min=\"0\" max=\"255\" value=\"0\" style=\"width:100%; accent-color:#f85149; margin-bottom:10px;\" oninput=\"document.getElementById('val-r').innerText = this.value; liveUpdateLights();\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Verde (G): <span id=\"val-g\" style=\"color:#56d364; font-weight:bold;\">0</span></label>\n      <input type=\"range\" id=\"slider-g\" min=\"0\" max=\"255\" value=\"0\" style=\"width:100%; accent-color:#56d364; margin-bottom:10px;\" oninput=\"document.getElementById('val-g').innerText = this.value; liveUpdateLights();\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Azul (B): <span id=\"val-b\" style=\"color:#58a6ff; font-weight:bold;\">0</span></label>\n      <input type=\"range\" id=\"slider-b\" min=\"0\" max=\"255\" value=\"0\" style=\"width:100%; accent-color:#58a6ff; margin-bottom:10px;\" oninput=\"document.getElementById('val-b').innerText = this.value; liveUpdateLights();\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">LED Ultravioleta (UV): <span id=\"val-uv\" style=\"color:#bc8cff; font-weight:bold;\">0</span></label>\n      <input type=\"range\" id=\"slider-uv\" min=\"0\" max=\"255\" value=\"0\" style=\"width:100%; accent-color:#bc8cff; margin-bottom:14px;\" oninput=\"document.getElementById('val-uv').innerText = this.value; liveUpdateLights();\">\n\n      <div style=\"display:flex; gap:8px;\">\n        <button onclick=\"setAllLights(255)\" style=\"flex:1; background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:8px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Maximo (100%)</button>\n        <button onclick=\"setAllLights(0)\" style=\"flex:1; background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:8px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Apagar Todas</button>\n      </div>\n    </div>\n\n    <!-- Columna 2: Climatizacion Automatica -->\n    <div style=\"background:#0d1117; padding:16px; border-radius:8px; border:1px solid #21262d;\">\n      <h4 style=\"margin:0 0 12px 0; color:#7ee787;\">Valores Objetivo Ambientales (Setpoints)</h4>\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Temperatura Minima: <span id=\"val-tmin\">18</span> °C</label>\n      <input type=\"range\" id=\"slider-tmin\" min=\"10\" max=\"35\" value=\"18\" style=\"width:100%; accent-color:#58a6ff; margin-bottom:10px;\" oninput=\"document.getElementById('val-tmin').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Temperatura Maxima: <span id=\"val-tmax\">26</span> °C</label>\n      <input type=\"range\" id=\"slider-tmax\" min=\"15\" max=\"45\" value=\"26\" style=\"width:100%; accent-color:#f85149; margin-bottom:10px;\" oninput=\"document.getElementById('val-tmax').innerText = this.value\">\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Humedad Aire Min / Max: <span id=\"val-hmin\">50</span>% - <span id=\"val-hmax\">80</span>%</label>\n      <div style=\"display:flex; gap:10px; margin-bottom:10px;\">\n        <input type=\"range\" id=\"slider-hmin\" min=\"20\" max=\"70\" value=\"50\" style=\"flex:1; accent-color:#58a6ff;\" oninput=\"document.getElementById('val-hmin').innerText = this.value\">\n        <input type=\"range\" id=\"slider-hmax\" min=\"50\" max=\"95\" value=\"80\" style=\"flex:1; accent-color:#3fb950;\" oninput=\"document.getElementById('val-hmax').innerText = this.value\">\n      </div>\n\n      <label style=\"display:block; font-size:12px; margin-bottom:4px;\">Humedad Suelo Min / Max: <span id=\"val-smin\">30</span>% - <span id=\"val-smax\">70</span>%</label>\n      <div style=\"display:flex; gap:10px; margin-bottom:12px;\">\n        <input type=\"range\" id=\"slider-smin\" min=\"10\" max=\"60\" value=\"30\" style=\"flex:1; accent-color:#d29922;\" oninput=\"document.getElementById('val-smin').innerText = this.value\">\n        <input type=\"range\" id=\"slider-smax\" min=\"40\" max=\"90\" value=\"70\" style=\"flex:1; accent-color:#7ee787;\" oninput=\"document.getElementById('val-smax').innerText = this.value\">\n      </div>\n\n      <button onclick=\"applyAllSetpoints()\" style=\"width:100%; background:#1f6feb; border:none; color:#fff; padding:8px; border-radius:6px; font-weight:600; cursor:pointer; font-size:12px;\">Guardar y Aplicar Valores Objetivo</button>\n    </div>\n\n    <!-- Columna 3: Control Manual de Actuadores y Experimento -->\n    <div style=\"background:#0d1117; padding:16px; border-radius:8px; border:1px solid #21262d; display:flex; flex-direction:column; justify-content:space-between;\">\n      <div>\n        <h4 style=\"margin:0 0 12px 0; color:#58a6ff;\">Control de Actuadores (Manual / Auto)</h4>\n\n        <div style=\"margin-bottom:14px;\">\n          <label style=\"display:block; font-size:12px; margin-bottom:6px; color:#c9d1d9;\">Ventiladores (Extractores):</label>\n          <div style=\"display:flex; gap:6px;\">\n            <button onclick=\"toggleActuator('vent', 1)\" style=\"flex:1; background:#238636; border:none; color:#fff; padding:7px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Encender</button>\n            <button onclick=\"toggleActuator('vent', 0)\" style=\"flex:1; background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:7px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Apagar</button>\n            <button onclick=\"toggleActuator('vent', -1)\" style=\"flex:1; background:#1f6feb; border:none; color:#fff; padding:7px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Auto</button>\n          </div>\n        </div>\n\n        <div style=\"margin-bottom:16px;\">\n          <label style=\"display:block; font-size:12px; margin-bottom:6px; color:#c9d1d9;\">Bomba de Riego:</label>\n          <div style=\"display:flex; gap:6px;\">\n            <button onclick=\"toggleActuator('bomba', 1)\" style=\"flex:1; background:#238636; border:none; color:#fff; padding:7px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Encender</button>\n            <button onclick=\"toggleActuator('bomba', 0)\" style=\"flex:1; background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:7px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Apagar</button>\n            <button onclick=\"toggleActuator('bomba', -1)\" style=\"flex:1; background:#1f6feb; border:none; color:#fff; padding:7px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Auto</button>\n          </div>\n        </div>\n      </div>\n\n      <div style=\"border-top:1px solid #30363d; padding-top:12px;\">\n        <label style=\"display:block; font-size:12px; margin-bottom:6px; color:#c9d1d9; font-weight:600;\">Estado del Experimento:</label>\n        <div style=\"display:flex; gap:8px; margin-bottom:8px;\">\n          <button onclick=\"startExperiment()\" style=\"flex:1; background:#238636; border:none; color:#fff; padding:10px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px;\">INICIAR</button>\n          <button onclick=\"stopExperiment()\" style=\"flex:1; background:#da3633; border:none; color:#fff; padding:10px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px;\">DETENER</button>\n        </div>\n        <input type=\"text\" id=\"exp-name\" value=\"Cultivo-Prueba-1\" style=\"width:100%; box-sizing:border-box; background:#161b22; border:1px solid #30363d; color:#c9d1d9; padding:6px; border-radius:6px; font-size:11px; text-align:center;\">\n      </div>\n    </div>\n  </div>\n</div>\n\n<script>\n  function getApiBase() {\n    var saved = localStorage.getItem('sise_api_base');\n    var input = document.getElementById('api-base-input');\n    if (saved && input && !input.dataset.edited) {\n      input.value = saved;\n    }\n    var val = (input ? input.value : saved) || 'https://sise-nodered.dis.eafit.edu.co/api';\n    return val.replace(/\\/+$/, '');\n  }\n\n  function saveApiBase() {\n    var input = document.getElementById('api-base-input');\n    if (input) {\n      input.dataset.edited = '1';\n      localStorage.setItem('sise_api_base', input.value.trim().replace(/\\/+$/, ''));\n      syncControlState();\n      if (typeof refreshLatestExperiment === 'function') refreshLatestExperiment();\n    }\n  }\n\n  function setStatus(msg, color) {\n    var el = document.getElementById('ctrl-status');\n    if (el) { el.innerText = msg; el.style.color = color || '#3fb950'; }\n  }\n\n  function setAllLights(val) {\n    document.getElementById('slider-r').value = val;\n    document.getElementById('slider-g').value = val;\n    document.getElementById('slider-b').value = val;\n    document.getElementById('slider-uv').value = val;\n    document.getElementById('val-r').innerText = val;\n    document.getElementById('val-g').innerText = val;\n    document.getElementById('val-b').innerText = val;\n    document.getElementById('val-uv').innerText = val;\n    liveUpdateLights();\n  }\n\n  var lightDebounce = null;\n  function liveUpdateLights() {\n    clearTimeout(lightDebounce);\n    lightDebounce = setTimeout(function() {\n      setStatus('Aplicando luces...', '#e3b341');\n      var payload = {\n        ledr: parseInt(document.getElementById('slider-r').value, 10),\n        ledg: parseInt(document.getElementById('slider-g').value, 10),\n        ledb: parseInt(document.getElementById('slider-b').value, 10),\n        leduv: parseInt(document.getElementById('slider-uv').value, 10)\n      };\n      fetch(getApiBase() + '/sp', {\n        method: 'POST',\n        headers: {'Content-Type': 'application/json'},\n        body: JSON.stringify(payload)\n      })\n      .then(function(r) { return r.json(); })\n      .then(function() { setStatus('Luces actualizadas', '#3fb950'); })\n      .catch(function() { setStatus('Error actualizando luces', '#f85149'); });\n    }, 250);\n  }\n\n  function applyAllSetpoints() {\n    setStatus('Aplicando setpoints...', '#e3b341');\n    var payload = {\n      ledr: parseInt(document.getElementById('slider-r').value, 10),\n      ledg: parseInt(document.getElementById('slider-g').value, 10),\n      ledb: parseInt(document.getElementById('slider-b').value, 10),\n      leduv: parseInt(document.getElementById('slider-uv').value, 10),\n      temp_min: parseFloat(document.getElementById('slider-tmin').value),\n      temp_max: parseFloat(document.getElementById('slider-tmax').value),\n      hum_min: parseFloat(document.getElementById('slider-hmin').value),\n      hum_max: parseFloat(document.getElementById('slider-hmax').value),\n      hum_suelo_min: parseFloat(document.getElementById('slider-smin').value),\n      hum_suelo_max: parseFloat(document.getElementById('slider-smax').value)\n    };\n    fetch(getApiBase() + '/sp', {\n      method: 'POST',\n      headers: {'Content-Type': 'application/json'},\n      body: JSON.stringify(payload)\n    })\n    .then(function(r) { return r.json(); })\n    .then(function() {\n      setStatus('Valores objetivo aplicados', '#3fb950');\n    })\n    .catch(function() {\n      setStatus('Error de conexion institucional', '#f85149');\n    });\n  }\n\n  function toggleActuator(type, mode) {\n    setStatus('Enviando comando...', '#e3b341');\n    var payload = {};\n    if (type === 'vent') {\n      payload.manual_vent = mode;\n    } else if (type === 'bomba') {\n      payload.manual_bomba = mode;\n    }\n    var label = mode === 1 ? 'ENCENDIDO' : (mode === 0 ? 'APAGADO' : 'AUTOMATICO');\n    fetch(getApiBase() + '/sp', {\n      method: 'POST',\n      headers: {'Content-Type': 'application/json'},\n      body: JSON.stringify(payload)\n    })\n    .then(function(r) { return r.json(); })\n    .then(function() {\n      setStatus(type.toUpperCase() + ': ' + label, '#3fb950');\n    })\n    .catch(function() {\n      setStatus('Error al enviar', '#f85149');\n    });\n  }\n\n  function startExperiment() {\n    var name = document.getElementById('exp-name').value || 'Cultivo-Prueba-1';\n    setStatus('Iniciando experimento...', '#e3b341');\n    fetch(getApiBase() + '/start', {\n      method: 'POST',\n      headers: {'Content-Type': 'application/json'},\n      body: JSON.stringify({name: name})\n    })\n    .then(function(r) { return r.json(); })\n    .then(function() {\n      setStatus('Experimento Activo: ' + name, '#3fb950');\n      applyAllSetpoints();\n      if (typeof refreshLatestExperiment === 'function') setTimeout(refreshLatestExperiment, 600);\n    })\n    .catch(function() {\n      setStatus('Error al iniciar', '#f85149');\n    });\n  }\n\n  function stopExperiment() {\n    setStatus('Deteniendo experimento...', '#e3b341');\n    fetch(getApiBase() + '/stop', {\n      method: 'POST',\n      headers: {'Content-Type': 'application/json'},\n      body: JSON.stringify({})\n    })\n    .then(function(r) { return r.json(); })\n    .then(function() {\n      setStatus('Experimento Detenido (Actuadores OFF)', '#da3633');\n      if (typeof refreshLatestExperiment === 'function') setTimeout(refreshLatestExperiment, 600);\n    })\n    .catch(function() {\n      setStatus('Error al detener', '#f85149');\n    });\n  }\n\n  function syncControlState() {\n    fetch(getApiBase() + '/status')\n      .then(function(r) { return r.json(); })\n      .then(function(d) {\n        if (!d || !d.store) return;\n        var s = d.store;\n        var map = [\n          ['slider-r', 'val-r', 'ledr'],\n          ['slider-g', 'val-g', 'ledg'],\n          ['slider-b', 'val-b', 'ledb'],\n          ['slider-uv', 'val-uv', 'leduv'],\n          ['slider-tmin', 'val-tmin', 'temp_min'],\n          ['slider-tmax', 'val-tmax', 'temp_max'],\n          ['slider-hmin', 'val-hmin', 'hum_min'],\n          ['slider-hmax', 'val-hmax', 'hum_max'],\n          ['slider-smin', 'val-smin', 'hum_suelo_min'],\n          ['slider-smax', 'val-smax', 'hum_suelo_max']\n        ];\n        map.forEach(function(item) {\n          if (s[item[2]] !== undefined && s[item[2]] !== null) {\n            var el = document.getElementById(item[0]);\n            var lbl = document.getElementById(item[1]);\n            if (el) el.value = s[item[2]];\n            if (lbl) lbl.innerText = s[item[2]];\n          }\n        });\n        if (s.experiment_name && document.getElementById('exp-name')) {\n          document.getElementById('exp-name').value = s.experiment_name;\n        }\n      })\n      .catch(function() {});\n  }\n\n  syncControlState();\n</script>",
         "mode": "html"
       },
-      "title": "Sliders de Control y Par\u00e1metros",
+      "title": "Control Manual y Parametros de Cultivo",
       "type": "text"
     },
     {
@@ -658,7 +767,7 @@
         "y": 36
       },
       "id": 103,
-      "title": "C\u00c1MARA Y VIDEO EN TIEMPO REAL (RTMP / HLS)",
+      "title": "CÁMARA Y VIDEO EN TIEMPO REAL (RTMP / HLS)",
       "type": "row"
     },
     {
@@ -670,10 +779,37 @@
       },
       "id": 11,
       "options": {
-        "content": "<div style=\"width:100%; height:100%; min-height:480px; background:#0d1117; border-radius:12px; border:1px solid #30363d; overflow:hidden; display:flex; flex-direction:column;\">\n  <div style=\"width:100%; padding:10px 16px; background:#161b22; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #30363d;\">\n    <span style=\"color:#58a6ff; font-weight:600; font-size:14px;\">Transmisi\u00f3n en Vivo - M\u00f3dulo 1 (Logitech C270)</span>\n    <span style=\"color:#3fb950; font-size:12px; font-weight:600;\">EN DIRECTO (Latencia Cero &lt;100ms)</span>\n  </div>\n  <div style=\"flex:1; width:100%; background:#000; display:flex; justify-content:center; align-items:center; position:relative; min-height:420px;\">\n    <img id=\"live-camera-feed\" style=\"max-width:100%; max-height:450px; width:auto; height:auto; object-fit:contain; border-radius:4px;\" alt=\"Video en Vivo\">\n  </div>\n</div>\n<script>\n  (function() {\n    var img = document.getElementById('live-camera-feed');\n    if (img) {\n      var host = window.location.hostname;\n      img.src = 'http://' + host + ':8082/stream.mjpg';\n    }\n  })();\n</script>",
+        "content": "<div style=\"width:100%; height:100%; min-height:480px; background:#0d1117; border-radius:12px; border:1px solid #30363d; overflow:hidden; display:flex; flex-direction:column;\">\n  <div style=\"width:100%; padding:10px 16px; background:#161b22; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #30363d;\">\n    <span style=\"color:#58a6ff; font-weight:600; font-size:14px;\">Camara de Video RGB en Vivo (Logitech C270)</span>\n    <div style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n      <input type=\"text\" id=\"cam-url-input\" value=\"https://sise-nodered.dis.eafit.edu.co/api/camera\" onchange=\"saveCameraUrl()\" style=\"width:290px; background:#0d1117; border:1px solid #30363d; color:#c9d1d9; padding:4px 8px; border-radius:6px; font-size:11px;\">\n      <span style=\"color:#3fb950; font-size:12px; font-weight:600;\" id=\"cam-status\">CONECTANDO...</span>\n    </div>\n  </div>\n  <div style=\"flex:1; width:100%; background:#000; display:flex; justify-content:center; align-items:center; min-height:420px; position:relative;\">\n    <img id=\"live-camera-feed\" src=\"https://sise-nodered.dis.eafit.edu.co/api/camera\" style=\"max-width:100%; max-height:450px; width:auto; height:auto; object-fit:contain; border-radius:4px;\" alt=\"Video en Directo\">\n  </div>\n</div>\n<script>\n  function getCameraBaseUrl() {\n    var saved = localStorage.getItem('sise_camera_url');\n    var input = document.getElementById('cam-url-input');\n    if (saved && input && !input.dataset.edited) {\n      input.value = saved;\n    }\n    return (input ? input.value.trim() : saved) || 'https://sise-nodered.dis.eafit.edu.co/api/camera';\n  }\n\n  function saveCameraUrl() {\n    var input = document.getElementById('cam-url-input');\n    if (input) {\n      input.dataset.edited = '1';\n      localStorage.setItem('sise_camera_url', input.value.trim());\n    }\n  }\n\n  (function() {\n    var img = document.getElementById('live-camera-feed');\n    var status = document.getElementById('cam-status');\n    if (!img) return;\n    setInterval(function() {\n      var baseUrl = getCameraBaseUrl();\n      if (baseUrl.indexOf('.mjpg') !== -1 || baseUrl.indexOf(':8082') !== -1 && baseUrl.indexOf('snapshot') === -1) {\n        if (img.src !== baseUrl) img.src = baseUrl;\n        if (status) { status.innerText = 'STREAM MJPEG LOCAL'; status.style.color = '#3fb950'; }\n        return;\n      }\n      var nextImg = new Image();\n      nextImg.onload = function() {\n        img.src = nextImg.src;\n        if (status) { status.innerText = 'TRANSMISION EN VIVO'; status.style.color = '#3fb950'; }\n      };\n      nextImg.onerror = function() {\n        if (status) { status.innerText = 'SIN SENAL (verifica cc-stream o URL)'; status.style.color = '#e3b341'; }\n      };\n      var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';\n      nextImg.src = baseUrl + sep + 't=' + Date.now();\n    }, 250);\n  })();\n</script>",
         "mode": "html"
       },
-      "title": "Streaming de C\u00e1mara RGB",
+      "title": "Streaming de Camara RGB",
+      "type": "text"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "id": 105,
+      "title": "EXPORTACIÓN Y REPORTE DEL ÚLTIMO EXPERIMENTO",
+      "type": "row"
+    },
+    {
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 50
+      },
+      "id": 15,
+      "options": {
+        "content": "<div style=\"background:#161b22; border-radius:12px; border:1px solid #30363d; padding:20px; color:#c9d1d9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;\">\n  <div style=\"display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; border-bottom:1px solid #30363d; padding-bottom:12px;\">\n    <div>\n      <h3 style=\"margin:0; color:#58a6ff; font-size:18px;\">Exportacion de Metricas del Ultimo Experimento</h3>\n      <p style=\"margin:4px 0 0 0; font-size:12px; color:#8b949e;\">Descarga el ultimo experimento iniciado con titulo, fecha, hora total y todas las metricas separadas por columnas o con graficas anexas.</p>\n    </div>\n    <div style=\"display:flex; align-items:center; gap:8px;\">\n      <label style=\"font-size:11px; color:#8b949e;\">Gateway Export URL:</label>\n      <input type=\"text\" id=\"export-api-input\" value=\"https://sise-nodered.dis.eafit.edu.co/api\" onchange=\"saveExportBase()\" style=\"width:270px; background:#0d1117; border:1px solid #30363d; color:#c9d1d9; padding:5px 8px; border-radius:6px; font-size:11px;\">\n      <button onclick=\"refreshLatestExperiment()\" style=\"background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;\">Actualizar</button>\n    </div>\n  </div>\n\n  <div style=\"display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:16px;\">\n    <div style=\"background:#0d1117; padding:12px; border-radius:8px; border:1px solid #21262d;\">\n      <div style=\"font-size:11px; color:#8b949e;\">TITULO</div>\n      <div id=\"exp-meta-title\" style=\"font-size:15px; font-weight:700; color:#58a6ff; margin-top:4px;\">Cargando...</div>\n    </div>\n    <div style=\"background:#0d1117; padding:12px; border-radius:8px; border:1px solid #21262d;\">\n      <div style=\"font-size:11px; color:#8b949e;\">FECHA INICIO</div>\n      <div id=\"exp-meta-start\" style=\"font-size:14px; font-weight:600; margin-top:4px;\">-</div>\n    </div>\n    <div style=\"background:#0d1117; padding:12px; border-radius:8px; border:1px solid #21262d;\">\n      <div style=\"font-size:11px; color:#8b949e;\">FECHA FIN</div>\n      <div id=\"exp-meta-end\" style=\"font-size:14px; font-weight:600; margin-top:4px;\">-</div>\n    </div>\n    <div style=\"background:#0d1117; padding:12px; border-radius:8px; border:1px solid #21262d;\">\n      <div style=\"font-size:11px; color:#8b949e;\">HORA / DURACION TOTAL</div>\n      <div id=\"exp-meta-duration\" style=\"font-size:15px; font-weight:700; color:#3fb950; margin-top:4px;\">-</div>\n    </div>\n    <div style=\"background:#0d1117; padding:12px; border-radius:8px; border:1px solid #21262d;\">\n      <div style=\"font-size:11px; color:#8b949e;\">MUESTRAS TOMADAS</div>\n      <div id=\"exp-meta-count\" style=\"font-size:15px; font-weight:700; margin-top:4px;\">0</div>\n    </div>\n  </div>\n\n  <div style=\"display:flex; flex-wrap:wrap; gap:10px;\">\n    <button onclick=\"downloadExport('csv')\" style=\"flex:1; min-width:200px; background:#238636; border:none; color:#fff; padding:10px 14px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px;\">Descargar CSV (Por Columnas)</button>\n    <button onclick=\"downloadExport('xlsx')\" style=\"flex:1; min-width:220px; background:#1f6feb; border:none; color:#fff; padding:10px 14px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px;\">Descargar Excel (.xlsx con Graficas)</button>\n    <button onclick=\"downloadExport('report')\" style=\"flex:1; min-width:220px; background:#8957e5; border:none; color:#fff; padding:10px 14px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px;\">Abrir Reporte con Graficas (Imprimir / PDF)</button>\n  </div>\n  <div id=\"exp-export-msg\" style=\"margin-top:10px; font-size:12px; color:#8b949e;\">Tip: si Node-RED aun no expone /api/export/*, ingresa aqui la URL directa del gateway Raspberry Pi (ej. http://IP-RASPBERRY:8083/api).</div>\n</div>\n\n<script>\n  function getExportBase() {\n    var saved = localStorage.getItem('sise_export_base') || localStorage.getItem('sise_api_base');\n    var input = document.getElementById('export-api-input');\n    if (saved && input && !input.dataset.edited) {\n      input.value = saved;\n    }\n    var val = (input ? input.value : saved) || 'https://sise-nodered.dis.eafit.edu.co/api';\n    return val.replace(/\\/+$/, '');\n  }\n\n  function saveExportBase() {\n    var input = document.getElementById('export-api-input');\n    if (input) {\n      input.dataset.edited = '1';\n      localStorage.setItem('sise_export_base', input.value.trim().replace(/\\/+$/, ''));\n      refreshLatestExperiment();\n    }\n  }\n\n  function refreshLatestExperiment() {\n    var msg = document.getElementById('exp-export-msg');\n    fetch(getExportBase() + '/experiments/latest')\n      .then(function(r) { return r.json(); })\n      .then(function(d) {\n        if (!d || !d.experiment) {\n          document.getElementById('exp-meta-title').innerText = 'Sin experimentos';\n          return;\n        }\n        var exp = d.experiment;\n        document.getElementById('exp-meta-title').innerText = exp.title || exp.name || '-';\n        document.getElementById('exp-meta-start').innerText = exp.started_at || '-';\n        document.getElementById('exp-meta-end').innerText = exp.ended_at || '-';\n        document.getElementById('exp-meta-duration').innerText = exp.duration_formatted || '00:00:00';\n        document.getElementById('exp-meta-count').innerText = String(exp.sample_count || 0);\n        if (msg) msg.style.color = '#3fb950';\n      })\n      .catch(function() {\n        document.getElementById('exp-meta-title').innerText = 'No disponible';\n        if (msg) msg.style.color = '#e3b341';\n      });\n  }\n\n  function downloadExport(kind) {\n    var url = getExportBase() + '/export/' + kind;\n    window.open(url, '_blank');\n  }\n\n  refreshLatestExperiment();\n</script>",
+        "mode": "html"
+      },
+      "title": "Descarga de Métricas y Gráficas",
       "type": "text"
     }
   ],
@@ -690,8 +826,8 @@
       {
         "current": {
           "selected": true,
-          "text": "InfluxDB",
-          "value": "ag4lg3qkktdz4b"
+          "text": "influxdb",
+          "value": "bfjdcwq80qc5cf"
         },
         "hide": 0,
         "includeAll": false,
@@ -751,6 +887,6 @@
     ]
   },
   "timezone": "browser",
-  "title": "C\u00e1mara de Crecimiento SISE - Monitoreo & Control",
+  "title": "Cámara de Crecimiento SISE - Monitoreo & Control",
   "uid": "sise-camara-crecimiento"
 }

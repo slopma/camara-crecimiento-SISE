@@ -32,6 +32,7 @@ MQTT_TOPIC_PREFIX = os.getenv("MQTT_TOPIC_PREFIX", "/sise/camara-crecimiento/m1"
 DATA_DIR = os.getenv("DATA_DIR", "/data")
 SUBSTORE_PATH = os.getenv("SUBSTORE_PATH", os.path.join(DATA_DIR, "substore.json"))
 PUBSTORE_PATH = os.getenv("PUBSTORE_PATH", os.path.join(DATA_DIR, "pubstore.json"))
+EXPERIMENTS_DB_PATH = os.getenv("EXPERIMENTS_DB_PATH", os.path.join(DATA_DIR, "experiments.db"))
 
 # NTP
 NTP_SERVERS = ["time.google.com", "time.cloudflare.com", "pool.ntp.org"]
