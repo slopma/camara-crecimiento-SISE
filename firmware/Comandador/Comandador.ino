@@ -15,42 +15,47 @@
 // ======================================================
 
 // DHT22
-#define dhtPin1 4
-#define dhtPin2 18
+#define dhtPin1     4
+#define dhtPin2     18
 
-// SENSOR UV
-#define SDA_PIN 21
-#define SCL_PIN 22
+// I2C (UV)
+#define SDA_PIN     21
+#define SCL_PIN     22
 
 // LDR
-#define ldrPin1 32
-#define ldrPin2 33
+#define ldrPin1     32
+#define ldrPin2     33
 
-// SENSOR CO2
-#define co2Pin 27
+// CO2 (PWM)
+#define co2Pin      27
 
 // ULTRASONIDO
-#define trigPin 5
-#define echoPin 34
+#define trigPin     5
+#define echoPin     34
 
 // VENTILADORES
-#define ventPin1 23
-#define ventPin2 26
+#define ventPin1    23
+#define ventPin2    26
 
 // BOMBA
-#define bombaPin 19
+#define bombaPin    19
 
 // ALERTA
-#define alertaPin 2
+#define alertaPin   2
 
 // LEDS PWM
-#define led1 12
-#define led2 13
-#define led3 14
-#define led4 15
+#define led1        12
+#define led2        13
+#define led3        14
+#define led4        15
 
 // RESISTENCIA
 #define resistenciaPin 25
+
+// RS485 Modbus (Serial2)
+#define RXD2        16
+#define TXD2        17
+
 
 // TIPO DHT
 #define dhtType DHT22
